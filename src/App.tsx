@@ -1,80 +1,40 @@
 import React, { useState, useRef, useCallback, useMemo } from "react";
 import { Camera, CheckCircle, XCircle, Download, Trash2 } from "lucide-react";
 
-// NOTE: Cargamos html2canvas dinámicamente para evitar errores de compilación si falta la librería.
-
 // Types for our Bingo Card
 interface BingoCard {
   id: number;
   photoUrl: string | null;
   isMarked: boolean;
-  labelEnglish: string;
-  labelSpanish: string;
+  label: string;
 }
 
-interface ItemLabel {
-  english: string;
-  spanish: string;
-}
-
-const itemLabels: ItemLabel[] = [
-  {
-    english: "Visited 2 or more countries",
-    spanish: "Haya visitado 2+ países este año",
-  },
-  { english: "Is a #Swiftie", spanish: "Sea un/a #Swiftie" },
-  {
-    english: "Lived in Zaragoza > 2 yrs",
-    spanish: ">2 años viviendo en Zaragoza",
-  },
-  { english: "Born in Zaragoza", spanish: "Nacido/a en Zaragoza" },
-  {
-    english: "Knows how to use an Espresso machine",
-    spanish: "Sabe usar una máquina de Espresso",
-  },
-  {
-    english: "Lived in Zaragoza < 1 yr",
-    spanish: "<1 año viviendo en Zaragoza",
-  },
-  { english: "Good at baking", spanish: "Buen/a pastelero/a" },
-  {
-    english: "Does scientific research",
-    spanish: "Haga investigación científica",
-  },
-  { english: "From Brazil", spanish: "De Brasil" },
-  {
-    english: "Native language NOT ENG, ESP, PORT",
-    spanish: "Cuyo idioma nativo no sea ING, ESP, PORT",
-  },
-  { english: "From Colombia", spanish: "De Colombia" },
-  { english: "From Argentina", spanish: "De Argentina" },
-  { english: "Owns a business", spanish: "Tenga un negocio" },
-  { english: "Goes to Metropolitan gym", spanish: "Entrene en Metropolitan" },
-  {
-    english: "Bought a house this year",
-    spanish: "Haya comprado una casa este año",
-  },
-  { english: "Owns a car", spanish: "Tenga coche" },
-  { english: "Plays pádel", spanish: "Juegue al pádel" },
-  {
-    english: "Partner named Fran",
-    spanish: "Tenga una pareja que se llama Fran",
-  },
-  { english: "From the USA", spanish: "De EEUU" },
-  {
-    english: "Been to a concert this year",
-    spanish: "Haya ido a un concierto este año",
-  },
-  { english: "Does Improv", spanish: "Hace Improv" },
-  { english: "Works completely remotely", spanish: "Trabaja en remoto" },
-  {
-    english: "Met Johnnie in the last month",
-    spanish: "Haya conocido a Johnnie por 1ª vez en el último mes",
-  },
-  {
-    english: "Travelled from far away to be here today!",
-    spanish: "Haya viajado desde lejos (Utebo no cuenta 😉)",
-  },
+// Spanish-only labels
+const itemLabels: string[] = [
+  "Haya visitado 2+ países este año",
+  "Sea un/a #Swiftie",
+  ">2 años viviendo en Zaragoza",
+  "Nacido/a en Zaragoza",
+  "Sabe usar una máquina de Espresso",
+  "<1 año viviendo en Zaragoza",
+  "Buen/a pastelero/a",
+  "Haga investigación científica",
+  "De Brasil",
+  "Cuyo idioma nativo no sea ING, ESP, PORT",
+  "De Colombia",
+  "De Argentina",
+  "Tenga un negocio",
+  "Entrene en Metropolitan",
+  "Haya comprado una casa este año",
+  "Tenga coche",
+  "Juegue al pádel",
+  "Tenga una pareja que se llama Fran",
+  "De EEUU",
+  "Haya ido a un concierto este año",
+  "Hace Improv",
+  "Trabaja en remoto",
+  "Haya conocido a Johnnie por 1ª vez en el último mes",
+  "Haya viajado desde lejos para estar aquí hoy (Utebo no cuenta 😉)",
 ];
 
 // Helper function to shuffle an array (Fisher-Yates algorithm)
@@ -95,24 +55,20 @@ const generateBingoCards = (): BingoCard[] => {
   return Array(25)
     .fill(null)
     .map((_, index) => {
-      let labelEnglish = "";
-      let labelSpanish = "";
+      let label = "";
 
       if (index === 12) {
-        labelEnglish = "FREE SPACE";
-        labelSpanish = "";
+        label = "ESPACIO LIBRE"; // Spanish for Free Space
       } else {
         const itemIndex = index < 12 ? index : index - 1;
-        labelEnglish = shuffledItems[itemIndex].english;
-        labelSpanish = shuffledItems[itemIndex].spanish;
+        label = shuffledItems[itemIndex];
       }
 
       return {
         id: index,
         photoUrl: null,
         isMarked: false,
-        labelEnglish: labelEnglish,
-        labelSpanish: labelSpanish,
+        label: label,
       };
     });
 };
@@ -312,8 +268,8 @@ const App: React.FC = () => {
         {bingoLetters.map((letter) => (
           <div
             key={letter}
-            // Fall color palette: Deep amber background, creamy white text
-            className="p-2 text-center text-2xl font-black bg-amber-800 text-white shadow-lg border-r border-amber-700 last:border-r-0"
+            // Responsive text size for header
+            className="p-1 sm:p-2 text-center text-lg sm:text-2xl font-black bg-amber-800 text-white shadow-lg border-r border-amber-700 last:border-r-0"
           >
             {letter}
           </div>
@@ -323,45 +279,43 @@ const App: React.FC = () => {
   }, []);
 
   return (
-    // Removed relative overflow-hidden classes
-    <div className="min-h-screen bg-orange-50 p-4 sm:p-8 flex flex-col items-center font-sans">
-      {/* Content Wrapper - simplified */}
+    // Reduced padding for mobile
+    <div className="min-h-screen bg-orange-50 p-2 sm:p-8 flex flex-col items-center font-sans">
       <div className="flex flex-col items-center w-full">
-        {/* UPDATED TITLE */}
-        <h1 className="text-4xl font-extrabold text-red-700 mb-2 mt-4 text-center">
+        {/* Responsive Title */}
+        <h1 className="text-2xl sm:text-4xl font-extrabold text-red-700 mb-2 mt-4 text-center">
           Johnnie's Thanksgiving 2025 Bingo
         </h1>
-        {/* UPDATED DESCRIPTION */}
-        <p className="text-gray-700 mb-6 text-center max-w-lg font-medium">
+        {/* Responsive Description */}
+        <p className="text-sm sm:text-base text-gray-700 mb-4 sm:mb-6 text-center max-w-lg font-medium">
           Tómate una foto con la persona que cumple la casilla.
           <br />
-          <span className="text-lg font-bold text-orange-800 block mt-1">
+          <span className="text-base sm:text-lg font-bold text-orange-800 block mt-1">
             Encuentra a alguien que...
           </span>
         </p>
 
-        <div className="flex flex-wrap justify-center gap-4 mb-6">
+        {/* Responsive Buttons */}
+        <div className="flex flex-wrap justify-center gap-2 sm:gap-4 mb-4 sm:mb-6">
           <button
             onClick={resetGame}
-            // Rust/Red button for reset
-            className="px-6 py-2 bg-red-700 hover:bg-red-800 text-white font-semibold rounded-lg shadow-md transition duration-200 flex items-center"
+            className="px-4 py-1.5 sm:px-6 sm:py-2 text-sm sm:text-base bg-red-700 hover:bg-red-800 text-white font-semibold rounded-lg shadow-md transition duration-200 flex items-center"
           >
             Reset Card
           </button>
           <button
             onClick={downloadCardImage}
-            // Amber button for download
-            className="px-6 py-2 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg shadow-md transition duration-200 flex items-center space-x-2"
+            className="px-4 py-1.5 sm:px-6 sm:py-2 text-sm sm:text-base bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg shadow-md transition duration-200 flex items-center space-x-2"
           >
-            <Download className="w-5 h-5" />
+            <Download className="w-4 h-4 sm:w-5 sm:h-5" />
             <span>Save Card as Image</span>
           </button>
         </div>
 
-        {/* Bingo Card Container (Target for Capture) */}
+        {/* Bingo Card Container */}
         <div
-          ref={cardRef} // This ref is crucial for capturing the image
-          className="w-full max-w-4xl border-4 border-amber-800 rounded-xl overflow-hidden shadow-2xl bg-white"
+          ref={cardRef}
+          className="w-full max-w-4xl border-2 sm:border-4 border-amber-800 rounded-xl overflow-hidden shadow-2xl bg-white"
         >
           {renderHeaders}
           <div className="grid grid-cols-5 aspect-square">
@@ -393,12 +347,11 @@ const App: React.FC = () => {
                 {/* Card Content */}
                 <div
                   className={`
-                                        w-full h-full flex flex-col items-center justify-center text-center p-1 
+                                        w-full h-full flex flex-col items-center justify-center text-center p-0.5 sm:p-1 
                                         cursor-pointer transform transition-transform duration-300
                                         ${
                                           card.isMarked
-                                            ? // Autumn Marked Style: Amber background, bold red border
-                                              "bg-yellow-100 hover:bg-yellow-200 border-4 border-red-600"
+                                            ? "bg-yellow-100 hover:bg-yellow-200 border-2 sm:border-4 border-red-600"
                                             : "bg-white hover:bg-orange-50"
                                         }
                                     `}
@@ -414,76 +367,63 @@ const App: React.FC = () => {
                         className="w-full h-full object-cover"
                       />
 
-                      {/* Remove Photo Button (Top Left) */}
+                      {/* Remove Photo Button */}
                       <button
                         onClick={(e) => handleRemovePhoto(e, index)}
-                        className="absolute top-2 left-2 p-1.5 bg-red-600 text-white rounded-full shadow-md hover:bg-red-700 transition opacity-80 hover:opacity-100 z-20"
+                        className="absolute top-1 left-1 sm:top-2 sm:left-2 p-1 sm:p-1.5 bg-red-600 text-white rounded-full shadow-md hover:bg-red-700 transition opacity-80 hover:opacity-100 z-20"
                         title="Remove Photo"
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="w-3 h-3 sm:w-4 sm:h-4" />
                       </button>
 
-                      {/* Floating Checkmark for Marked Status for PHOTO SQUARES (Top Right) */}
+                      {/* Checkmark */}
                       {card.isMarked && (
-                        <div className="absolute top-2 right-2 bg-red-600 rounded-full p-1 shadow-xl transform scale-110 z-10">
-                          <CheckCircle className="w-6 h-6 text-white" />
+                        <div className="absolute top-1 right-1 sm:top-2 sm:right-2 bg-red-600 rounded-full p-0.5 sm:p-1 shadow-xl transform scale-110 z-10">
+                          <CheckCircle className="w-3 h-3 sm:w-6 sm:h-6 text-white" />
                         </div>
                       )}
 
-                      {/* Overlay Label (now uses English & Spanish from state) */}
-                      <div className="absolute inset-x-0 bottom-0 bg-black bg-opacity-40 text-white text-xs font-medium p-1">
-                        <div className="text-center leading-snug">
-                          {card.labelEnglish}
-                        </div>
-                        <div className="text-center leading-snug">
-                          {card.labelSpanish}
-                        </div>
+                      {/* Overlay Label */}
+                      <div className="absolute inset-x-0 bottom-0 bg-black bg-opacity-40 text-white text-[8px] sm:text-xs font-medium p-0.5 sm:p-1 leading-none">
+                        <div className="text-center">{card.label}</div>
                       </div>
                     </div>
                   ) : (
-                    /* Placeholder and Upload Button / Free Space Logic */
-                    <div className="flex flex-col items-center justify-center w-full h-full p-1 relative">
+                    /* Placeholder */
+                    <div className="flex flex-col items-center justify-center w-full h-full p-0.5 relative overflow-hidden">
                       {card.id === 12 ? (
                         card.isMarked ? (
-                          // Display XCircle when FREE SPACE is marked
-                          <div className="flex flex-col items-center justify-center w-full h-full">
-                            <XCircle className="w-1/3 h-1/3 text-red-700 mb-1" />{" "}
-                            {/* Reduced margin */}
-                            <span className="text-lg font-medium text-red-700">
-                              FREE SPACE
-                            </span>{" "}
-                            {/* Reduced size */}
+                          <div className="flex flex-col items-center justify-center w-full h-full leading-none">
+                            <XCircle className="w-1/3 h-1/3 text-red-700 mb-0.5" />
+                            <span className="text-[10px] sm:text-lg font-medium text-red-700 text-center">
+                              {card.label}
+                            </span>
                           </div>
                         ) : (
-                          // Display original text when FREE SPACE is unmarked
-                          <div className="flex flex-col items-center justify-center w-full h-full px-1">
-                            <span className="text-lg font-medium text-orange-600">
-                              FREE SPACE
+                          <div className="flex flex-col items-center justify-center w-full h-full px-0.5 leading-none">
+                            <span className="text-[10px] sm:text-lg font-medium text-orange-600 text-center">
+                              {card.label}
                             </span>
                           </div>
                         )
                       ) : (
-                        <div className="flex flex-col justify-between items-center w-full h-full p-0.5 sm:p-1">
-                          {" "}
-                          {/* Reduced vertical padding */}
-                          {/* English text at the top (Unified Styling) */}
-                          <span className="text-center text-[9px] sm:text-xs font-medium text-gray-800 w-full leading-tight break-words">
-                            {card.labelEnglish}
-                          </span>
-                          {/* Camera button in the middle (Compact) */}
+                        // UPDATED MOBILE LAYOUT: Smaller text and tight spacing
+                        <div className="flex flex-col justify-center items-center w-full h-full gap-0.5 sm:gap-1">
+                          {/* Camera button */}
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
                               triggerFileInput(index);
                             }}
-                            className="p-1 bg-orange-500 text-white rounded-full shadow-lg hover:bg-orange-600 transition z-10 my-0.5 flex-shrink-0"
+                            className="p-1 sm:p-1.5 bg-orange-500 text-white rounded-full shadow-lg hover:bg-orange-600 transition z-10 flex-shrink-0"
                             title="Upload Photo"
                           >
-                            <Camera className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
+                            <Camera className="w-3 h-3 sm:w-6 sm:h-6" />
                           </button>
-                          {/* Spanish text at the bottom (Unified Styling) */}
-                          <span className="text-center text-[9px] sm:text-xs font-medium text-gray-800 w-full leading-tight break-words">
-                            {card.labelSpanish}
+
+                          {/* Spanish text */}
+                          <span className="text-center text-[8px] sm:text-xs font-medium text-gray-700 w-full leading-none sm:leading-tight break-words px-0.5">
+                            {card.label}
                           </span>
                         </div>
                       )}
